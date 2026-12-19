@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>誰是猶大｜影棚實境綜藝節目企劃</title>
+
+  <!-- Google Fonts: Noto Serif TC & Noto Sans TC（附系統字型 fallback） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;600;700;900&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ==========================================================================
+       全域視覺變數：暗黑影棚聚光燈 × 《最後的晚餐》大地色系
+       ========================================================================== */
+    :root {
+      --bg-obsidian: #0d0a08;
+      --bg-espresso: #2a1f18;
+      --bg-cocoa: #5c4033;
+      --card-bg: rgba(42, 31, 24, 0.72);
+
+      --ivory: #f3ead8;
+      --sand: #d8c5a8;
+      --caramel: #b57b52;
+      --gold: #c9a876;
+
+      --border-soft: rgba(201, 168, 118, 0.28);
+      --border-strong: rgba(201, 168, 118, 0.68);
+
+      --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+      --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      --ease-cinema: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-obsidian);
+      color: var(--ivory);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-align: center;
+    }
+
+    /* 嚴格全域置中 */
+    h1, h2, h3, h4, h5, h6, p, span, div, li, th, td, button, figcaption, label, a, figure {
+      text-align: center;
+    }
+
+    ul, ol {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* ==========================================================================
+       影棚聚光燈背景與膠片顆粒
+       ========================================================================== */
+    .studio-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 72% 58% at 50% 38%, rgba(181, 123, 82, 0.16) 0%, rgba(42, 31, 24, 0.45) 52%, rgba(13, 10, 8, 0.98) 100%),
+        linear-gradient(180deg, #1b130e 0%, #0d0a08 100%);
+    }
+
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.035;
+      background-image:
+        repeating-radial-gradient(circle at 17% 32%, rgba(243, 234, 216, 0.14) 0, rgba(243, 234, 216, 0.14) 1px, transparent 1px, transparent 4px),
+        repeating-radial-gradient(circle at 83% 68%, rgba(201, 168, 118, 0.12) 0, rgba(201, 168, 118, 0.12) 1px, transparent 1px, transparent 5px);
+    }
+
+    /* ==========================================================================
+       全螢幕單頁簡報容器
+       ========================================================================== */
+    .deck-viewport {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: clamp(24px, 3.8vh, 44px) clamp(16px, 4vw, 56px) 132px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate3d(0, 14px, 0) scale(0.985);
+      transition:
+        opacity 0.55s var(--ease-cinema),
+        transform 0.55s var(--ease-cinema),
+        visibility 0.55s var(--ease-cinema),
+        background 0.7s var(--ease-cinema);
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(201, 168, 118, 0.35) transparent;
+    }
+
+    .slide::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .slide::-webkit-scrollbar-thumb {
+      background: rgba(201, 168, 118, 0.35);
+      border-radius: 99px;
+    }
+
+    .slide.is-active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    /* margin: auto 0 確保內容少時垂直置中，內容多時頂部不被裁切 */
+    .slide-inner {
+      margin: auto 0;
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 16px;
+    }
+
+    /* ==========================================================================
+       標題、分隔線與內文樣式
+       ========================================================================== */
+    .gold-line {
+      width: 78px;
+      height: 1px;
+      margin: 0 auto;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    .eyebrow {
+      font-size: 0.8rem;
+      letter-spacing: 0.28em;
+      padding-left: 0.28em;
+      color: var(--gold);
+      font-weight: 500;
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(3rem, 8.6vw, 5.8rem);
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      padding-left: 0.22em;
+      color: var(--ivory);
+      line-height: 1.18;
+      text-shadow:
+        0 0 46px rgba(201, 168, 118, 0.38),
+        0 10px 30px rgba(0, 0, 0, 0.7);
+    }
+
+    .chapter-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.1rem, 5vw, 3.8rem);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      padding-left: 0.14em;
+      color: var(--ivory);
+      line-height: 1.25;
+      text-shadow: 0 0 32px rgba(201, 168, 118, 0.26);
+    }
+
+    .slide-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.7rem, 3.2vw, 2.45rem);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      padding-left: 0.1em;
+      color: var(--ivory);
+      line-height: 1.28;
+    }
+
+    .slide-subtitle {
+      font-size: clamp(0.92rem, 1.35vw, 1.08rem);
+      color: var(--sand);
+      font-weight: 300;
+      letter-spacing: 0.08em;
+      line-height: 1.7;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    /* 十字光影徽飾 */
+    .cross-glow {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cross-glow::before,
+    .cross-glow::after {
+      content: "";
+      position: absolute;
+    }
+
+    .cross-glow::before {
+      width: 1px;
+      height: 100%;
+      background: linear-gradient(180deg, transparent, rgba(201, 168, 118, 0.8), transparent);
+    }
+
+    .cross-glow::after {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(201, 168, 118, 0.8), transparent);
+    }
+
+    /* ==========================================================================
+       置中卡片與對稱分工表格
+       ========================================================================== */
+    .panel {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      padding: clamp(16px, 2.8vw, 26px);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .role-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0 auto;
+    }
+
+    .role-table tr {
+      border-bottom: 1px solid rgba(201, 168, 118, 0.14);
+      transition: background 0.25s ease;
+    }
+
+    .role-table tr:last-child {
+      border-bottom: none;
+    }
+
+    .role-table tr:hover {
+      background: rgba(201, 168, 118, 0.06);
+    }
+
+    .role-table th,
+    .role-table td {
+      padding: 12px 16px;
+      text-align: center;
+      vertical-align: middle;
+      line-height: 1.6;
+    }
+
+    .role-table th {
+      width: 34%;
+      color: var(--gold);
+      font-weight: 500;
+      font-size: 0.94rem;
+      letter-spacing: 0.08em;
+    }
+
+    .role-table td {
+      color: var(--ivory);
+      font-size: 0.96rem;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+    }
+
+    /* ==========================================================================
+       膠囊按鈕與超連結群組
+       ========================================================================== */
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(201, 168, 118, 0.62);
+      background: linear-gradient(135deg, rgba(181, 123, 82, 0.28), rgba(92, 64, 51, 0.45));
+      color: var(--ivory);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: all 0.3s var(--ease-cinema);
+    }
+
+    .btn-pill:hover {
+      background: linear-gradient(135deg, rgba(201, 168, 118, 0.45), rgba(181, 123, 82, 0.5));
+      border-color: var(--ivory);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(181, 123, 82, 0.25);
+    }
+
+    .doc-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 4px auto 0;
+    }
+
+    .doc-sep {
+      color: var(--gold);
+      opacity: 0.7;
+      font-size: 0.95rem;
+    }
+
+    /* ==========================================================================
+       第 3 頁：節目流程膠囊節點
+       ========================================================================== */
+    .flow-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 980px;
+      margin: 6px auto 0;
+    }
+
+    .flow-node {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 22px;
+      border-radius: 999px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      color: var(--ivory);
+      font-size: 0.95rem;
+      letter-spacing: 0.05em;
+      backdrop-filter: blur(8px);
+      transition: transform 0.28s var(--ease-cinema), border-color 0.28s ease;
+    }
+
+    .flow-node:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+    }
+
+    .flow-arrow {
+      color: var(--gold);
+      font-size: 1rem;
+      opacity: 0.85;
+      line-height: 1;
+    }
+
+    /* ==========================================================================
+       第 10 頁：Dress Code 精簡重點資訊列
+       ========================================================================== */
+    .dresscode-bar {
+      width: 100%;
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      border-radius: 16px;
+      background: rgba(42, 31, 24, 0.76);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .swatch-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 4px 12px 4px 6px;
+      border-radius: 999px;
+      background: rgba(13, 10, 8, 0.55);
+      border: 1px solid rgba(201, 168, 118, 0.22);
+      font-size: 0.82rem;
+      color: var(--ivory);
+    }
+
+    .swatch-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .dresscode-note {
+      font-size: 0.88rem;
+      color: var(--sand);
+      letter-spacing: 0.05em;
+      line-height: 1.6;
+    }
+
+    .dresscode-warn {
+      color: #f0b892;
+      font-weight: 500;
+    }
+
+    /* ==========================================================================
+       圖片預留位（object-fit: contain，避免裁切）
+       ========================================================================== */
+    .media-card {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 0 auto;
+    }
+
+    .media-frame {
+      position: relative;
+      width: 100%;
+      height: 240px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: rgba(20, 15, 12, 0.92);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s var(--ease-cinema);
+    }
+
+    .media-frame.is-tall {
+      height: clamp(260px, 42vh, 380px);
+    }
+
+    .media-frame.is-hero {
+      height: clamp(260px, 46vh, 420px);
+    }
+
+    .media-frame.is-compact {
+      height: clamp(175px, 26vh, 225px);
+    }
+
+    .media-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      cursor: zoom-in;
+      border-radius: 10px;
+    }
+
+    .media-frame.is-missing {
+      border: 1.5px dashed rgba(201, 168, 118, 0.45);
+      background: rgba(28, 21, 16, 0.84);
+      cursor: pointer;
+    }
+
+    .media-frame.is-missing:hover {
+      border-color: var(--gold);
+      background: rgba(42, 31, 24, 0.9);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+    }
+
+    .media-frame.is-missing img {
+      display: none;
+    }
+
+    .media-placeholder {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      height: 100%;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .media-frame.is-missing .media-placeholder {
+      display: flex;
+    }
+
+    .ph-icon {
+      width: 26px;
+      height: 26px;
+      color: var(--gold);
+      opacity: 0.88;
+    }
+
+    .ph-desc {
+      font-size: 0.9rem;
+      color: var(--ivory);
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    .ph-file {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--gold);
+      word-break: break-all;
+    }
+
+    .ph-hint {
+      font-size: 0.74rem;
+      color: var(--sand);
+      opacity: 0.75;
+    }
+
+    .media-caption {
+      font-size: 0.85rem;
+      color: var(--sand);
+      letter-spacing: 0.05em;
+      line-height: 1.45;
+    }
+
+    /* 圖片網格配置 */
+    .grid-3 {
+      width: 100%;
+      max-width: 1040px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin: 0 auto;
+    }
+
+    .grid-2x2 {
+      width: 100%;
+      max-width: 920px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin: 0 auto;
+    }
+
+    /* 第 9 頁道具：桌機上層 3 張、下層 2 張完全置中 */
+    .props-flex {
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: stretch;
+      gap: 16px;
+      margin: 0 auto;
+    }
+
+    .props-flex .media-card {
+      flex: 0 1 calc((100% - 32px) / 3);
+      min-width: 220px;
+    }
+
+    .grid-2 {
+      width: 100%;
+      max-width: 980px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin: 0 auto;
+    }
+
+    .grid-1 {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* ==========================================================================
+       第 11 頁：燈光氛圍互動切換
+       ========================================================================== */
+    .slide-lighting[data-mood="warm"] {
+      background: radial-gradient(ellipse 68% 58% at 50% 45%, rgba(201, 168, 118, 0.16) 0%, transparent 72%);
+    }
+
+    .slide-lighting[data-mood="red"] {
+      background: radial-gradient(ellipse 68% 58% at 50% 45%, rgba(168, 48, 38, 0.36) 0%, rgba(42, 18, 16, 0.18) 58%, transparent 82%);
+    }
+
+    .slide-lighting[data-mood="green"] {
+      background: radial-gradient(ellipse 68% 58% at 50% 45%, rgba(44, 132, 96, 0.36) 0%, rgba(16, 32, 26, 0.18) 58%, transparent 82%);
+    }
+
+    .mood-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 6px;
+      border-radius: 999px;
+      background: rgba(13, 10, 8, 0.72);
+      border: 1px solid var(--border-soft);
+      margin: 0 auto;
+    }
+
+    .mood-btn {
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--sand);
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .mood-btn:hover {
+      color: var(--ivory);
+    }
+
+    .mood-btn.is-active[data-mood-btn="warm"] {
+      background: rgba(181, 123, 82, 0.34);
+      border-color: var(--gold);
+      color: var(--ivory);
+    }
+
+    .mood-btn.is-active[data-mood-btn="red"] {
+      background: rgba(158, 46, 36, 0.86);
+      border-color: rgba(243, 234, 216, 0.42);
+      color: var(--ivory);
+      box-shadow: 0 0 18px rgba(158, 46, 36, 0.52);
+    }
+
+    .mood-btn.is-active[data-mood-btn="green"] {
+      background: rgba(42, 124, 90, 0.86);
+      border-color: rgba(243, 234, 216, 0.42);
+      color: var(--ivory);
+      box-shadow: 0 0 18px rgba(42, 124, 90, 0.52);
+    }
+
+    .slide-lighting[data-mood="red"] .light-red .media-frame {
+      border-color: rgba(202, 74, 62, 0.9);
+      box-shadow: 0 0 28px rgba(158, 46, 36, 0.45);
+      transform: scale(1.02);
+    }
+
+    .slide-lighting[data-mood="red"] .light-green {
+      opacity: 0.4;
+      transform: scale(0.96);
+    }
+
+    .slide-lighting[data-mood="green"] .light-green .media-frame {
+      border-color: rgba(74, 180, 136, 0.9);
+      box-shadow: 0 0 28px rgba(42, 124, 90, 0.45);
+      transform: scale(1.02);
+    }
+
+    .slide-lighting[data-mood="green"] .light-red {
+      opacity: 0.4;
+      transform: scale(0.96);
+    }
+
+    .light-red, .light-green {
+      transition: opacity 0.4s ease, transform 0.4s var(--ease-cinema);
+    }
+
+    /* ==========================================================================
+       第 15 頁：最終成果放映區
+       ========================================================================== */
+    .result-box {
+      width: 100%;
+      max-width: 780px;
+      margin: 4px auto 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .result-card {
+      width: 100%;
+      padding: clamp(28px, 4.5vw, 44px) clamp(20px, 4vw, 36px);
+      border-radius: 22px;
+      background: rgba(28, 21, 16, 0.86);
+      border: 1.5px dashed rgba(201, 168, 118, 0.48);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+    }
+
+    .result-card.is-ready {
+      border-style: solid;
+      border-color: rgba(201, 168, 118, 0.62);
+      background: rgba(42, 31, 24, 0.82);
+    }
+
+    .result-play-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(201, 168, 118, 0.65);
+      background: rgba(181, 123, 82, 0.18);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 4px;
+    }
+
+    .result-play-icon svg {
+      width: 26px;
+      height: 26px;
+      margin-left: 2px;
+    }
+
+    .result-card-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+      font-weight: 700;
+      color: var(--ivory);
+      letter-spacing: 0.08em;
+    }
+
+    .result-card-desc {
+      font-size: 0.96rem;
+      color: var(--sand);
+      letter-spacing: 0.05em;
+      line-height: 1.65;
+    }
+
+    .result-hint {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--gold);
+      opacity: 0.88;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .video-embed-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(201, 168, 118, 0.55);
+      background: #0d0a08;
+      box-shadow: 0 20px 46px rgba(0, 0, 0, 0.58);
+    }
+
+    .video-embed-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .closing-note {
+      font-size: 0.92rem;
+      color: var(--sand);
+      letter-spacing: 0.08em;
+      margin-top: 6px;
+    }
+
+    /* ==========================================================================
+       左右極簡箭頭與底部導覽區（頁碼在圓點正上方）
+       ========================================================================== */
+    .nav-arrow {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 30;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(201, 168, 118, 0.28);
+      background: rgba(13, 10, 8, 0.55);
+      color: var(--sand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.3s ease;
+    }
+
+    .nav-arrow:hover {
+      border-color: var(--gold);
+      color: var(--ivory);
+      background: rgba(92, 64, 51, 0.65);
+    }
+
+    .nav-arrow.is-disabled {
+      opacity: 0.2;
+      pointer-events: none;
+    }
+
+    .nav-arrow.prev { left: 16px; }
+    .nav-arrow.next { right: 16px; }
+
+    .nav-dock {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      max-width: calc(100vw - 24px);
+    }
+
+    .page-indicator {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 4px 16px;
+      border-radius: 999px;
+      background: rgba(18, 13, 10, 0.84);
+      border: 1px solid rgba(201, 168, 118, 0.32);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-family: var(--font-serif);
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.14em;
+      color: var(--ivory);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48);
+      white-space: nowrap;
+    }
+
+    .dots-capsule {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(18, 13, 10, 0.84);
+      border: 1px solid rgba(201, 168, 118, 0.3);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      max-width: 100%;
+    }
+
+    .dot-btn {
+      position: relative;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      background: rgba(216, 197, 168, 0.34);
+      cursor: pointer;
+      transition: width 0.35s var(--ease-cinema), background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .dot-btn:hover {
+      background: rgba(243, 234, 216, 0.82);
+    }
+
+    .dot-btn.is-active {
+      width: 24px;
+      background: linear-gradient(90deg, var(--caramel), var(--ivory));
+      box-shadow: 0 0 12px rgba(201, 168, 118, 0.78);
+    }
+
+    .dot-btn::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: calc(100% + 46px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: rgba(13, 10, 8, 0.95);
+      border: 1px solid rgba(201, 168, 118, 0.38);
+      color: var(--ivory);
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+    }
+
+    .dot-btn:hover::after {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==========================================================================
+       全螢幕置中燈箱 (Lightbox)
+       ========================================================================== */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(8, 6, 5, 0.92);
+      backdrop-filter: blur(10px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      gap: 14px;
+      cursor: zoom-out;
+    }
+
+    .lightbox.is-open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 92vw;
+      max-height: 78vh;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1px solid rgba(201, 168, 118, 0.38);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
+      cursor: default;
+    }
+
+    .lightbox-caption {
+      font-size: 0.94rem;
+      color: var(--ivory);
+      letter-spacing: 0.08em;
+    }
+
+    /* ==========================================================================
+       RWD 響應式調整
+       ========================================================================== */
+    @media (max-width: 900px) {
+      .nav-arrow {
+        display: none;
+      }
+      .grid-3 {
+        grid-template-columns: 1fr;
+        max-width: 520px;
+      }
+      .props-flex .media-card {
+        flex: 0 1 calc((100% - 16px) / 2);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .slide {
+        padding-bottom: 145px;
+      }
+      .grid-2x2, .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .props-flex .media-card {
+        flex: 0 1 100%;
+      }
+      .role-table th, .role-table td {
+        padding: 10px 8px;
+        font-size: 0.88rem;
+      }
+      .nav-dock {
+        bottom: 12px;
+        gap: 6px;
+      }
+      .page-indicator {
+        font-size: 0.74rem;
+        padding: 3px 13px;
+      }
+      .dots-capsule {
+        gap: 6px;
+        padding: 8px 12px;
+      }
+      .dot-btn {
+        width: 6.5px;
+        height: 6.5px;
+      }
+      .dot-btn.is-active {
+        width: 18px;
+      }
+      .dot-btn::after {
+        display: none;
+      }
+      .flow-arrow {
+        transform: rotate(90deg);
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-bg"></div>
+  <div class="film-grain"></div>
+
+  <!-- 隱藏檔案輸入框（點擊缺圖佔位框暫時預覽本機圖片） -->
+  <input type="file" id="tempFileInput" accept="image/*" hidden />
+
+  <main class="deck-viewport" id="deckViewport">
+
+    <!-- 第 1 頁：封面 -->
+    <section class="slide is-active" data-title="封面">
+      <div class="slide-inner">
+        <div class="cross-glow" aria-hidden="true"></div>
+        <h1 class="hero-title">誰是猶大</h1>
+        <div class="gold-line"></div>
+        <p class="slide-subtitle">影棚實境綜藝 · 節目企劃與製作總覽</p>
+        <div style="margin-top: 10px;">
+          <button type="button" class="btn-pill" id="startBrowseBtn">開始瀏覽</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 2 頁：基本資訊 -->
+    <section class="slide" data-title="基本資訊">
+      <div class="slide-inner">
+        <h2 class="slide-title">電視節目企劃案</h2>
+        <div class="gold-line"></div>
+        <div class="panel">
+          <table class="role-table">
+            <tr><th>節目名稱</th><td>誰是猶大</td></tr>
+            <tr><th>節目理念</th><td>破除刻板印象、推廣基督文化</td></tr>
+            <tr><th>節目對象</th><td>18–25 歲熱衷推理遊戲與基督文化的人</td></tr>
+            <tr><th>節目長度</th><td>15min</td></tr>
+            <tr><th>節目型態</th><td>實境綜藝</td></tr>
+            <tr><th>演出人員</th><td>一位基督徒主持人與一位非基督徒主持人、以及總共五名來賓</td></tr>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 3 頁：內容與流程 -->
+    <section class="slide" data-title="內容與流程">
+      <div class="slide-inner">
+        <h2 class="slide-title">節目內容與流程</h2>
+        <div class="gold-line"></div>
+        <div class="panel" style="padding: 18px 26px;">
+          <p class="slide-subtitle" style="color: var(--ivory);">
+            數名非基督徒混入來賓之中偽裝成基督徒，主持人必須在來賓的自我介紹與問答中找出誰不是基督徒
+          </p>
+        </div>
+        <div class="flow-wrap">
+          <div class="flow-node">主持人與來賓破冰</div>
+          <span class="flow-arrow" aria-hidden="true">→</span>
+          <div class="flow-node">第一輪 - 自我介紹</div>
+          <span class="flow-arrow" aria-hidden="true">→</span>
+          <div class="flow-node">第二輪 - 刻板印象提問</div>
+          <span class="flow-arrow" aria-hidden="true">→</span>
+          <div class="flow-node">中場休息 + 採訪來賓</div>
+          <span class="flow-arrow" aria-hidden="true">→</span>
+          <div class="flow-node">第三輪 - 情境題</div>
+          <span class="flow-arrow" aria-hidden="true">→</span>
+          <div class="flow-node">猜人階段</div>
+          <span class="flow-arrow" aria-hidden="true">→</span>
+          <div class="flow-node">結果公布</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 4 頁：章節頁 -->
+    <section class="slide" data-title="影棚節目製作團隊">
+      <div class="slide-inner">
+        <div class="gold-line"></div>
+        <h2 class="chapter-title">影棚節目製作團隊</h2>
+        <div class="gold-line"></div>
+        <p class="slide-subtitle">從前製作、現場拍攝到後製成片</p>
+      </div>
+    </section>
+
+    <!-- 第 5 頁：前製作階段 -->
+    <section class="slide" data-title="前製作階段">
+      <div class="slide-inner">
+        <h2 class="slide-title">前製作階段</h2>
+        <div class="gold-line"></div>
+        <div class="panel">
+          <table class="role-table">
+            <tr><th>製作人</th><td>廖健瑜</td></tr>
+            <tr><th>企劃</th><td>鄭名哲 · 張仲懷 · 楊馥寧</td></tr>
+            <tr><th>編劇</th><td>鄭名哲 · 林紓雯</td></tr>
+            <tr><th>通告</th><td>鄭名哲 · 李庭緯</td></tr>
+          </table>
+        </div>
+        <p class="eyebrow" style="margin-top: 6px;">相關文件</p>
+        <div class="doc-links">
+          <a
+            class="btn-pill"
+            href="https://docs.google.com/document/d/1nT2glTylqj1ezFnoU9R3Sekv3cBsdYZM/edit"
+            target="_blank"
+            rel="noopener noreferrer"
+          >115-2 腳本表格 G1.docx</a>
+          <span class="doc-sep" aria-hidden="true">｜</span>
+          <a
+            class="btn-pill"
+            href="https://docs.google.com/document/d/1UEUeW3v8w0Wi65XNxH3LME2TWtSY7gmKaWMllDBPPYk/edit?usp=sharing"
+            target="_blank"
+            rel="noopener noreferrer"
+          >節目邀約</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 6 頁：製作準備階段 -->
+    <section class="slide" data-title="製作準備階段">
+      <div class="slide-inner">
+        <h2 class="slide-title">製作準備階段</h2>
+        <div class="gold-line"></div>
+        <div class="panel">
+          <table class="role-table">
+            <tr><th>製作人</th><td>廖健瑜</td></tr>
+            <tr><th>導播</th><td>洪稚森</td></tr>
+            <tr><th>場景設計</th><td>陳怡靜</td></tr>
+            <tr><th>道具設計</th><td>陳怡靜</td></tr>
+            <tr><th>服裝造型</th><td>陳怡靜</td></tr>
+            <tr><th>燈光</th><td>李庭緯</td></tr>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 7 頁：場景設計 -->
+    <section class="slide" data-title="場景設計">
+      <div class="slide-inner">
+        <h2 class="slide-title">場景設計</h2>
+        <p class="slide-subtitle">美術執行｜陳怡靜 · 楊馥寧 · 廖健瑜</p>
+        <div class="gold-line"></div>
+        <div class="grid-3">
+          <figure class="media-card">
+            <div class="media-frame is-tall">
+              <img src="IMG_4830.JPG" alt="布料配色" />
+              <div class="media-placeholder">
+                <svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                <div class="ph-desc">布料配色</div>
+                <div class="ph-file">IMG_4830.JPG</div>
+                <div class="ph-hint">點擊暫時預覽</div>
+              </div>
+            </div>
+            <figcaption class="media-caption">布料配色</figcaption>
+          </figure>
+
+          <figure class="media-card">
+            <div class="media-frame is-tall">
+              <img src="IMG_4837.JPG" alt="設計圖" />
+              <div class="media-placeholder">
+                <svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                <div class="ph-desc">設計圖</div>
+                <div class="ph-file">IMG_4837.JPG</div>
+                <div class="ph-hint">點擊暫時預覽</div>
+              </div>
+            </div>
+            <figcaption class="media-caption">設計圖</figcaption>
+          </figure>
+
+          <figure class="media-card">
+            <div class="media-frame is-tall">
+              <img src="PGM.00_00_00_00.Still001.jpeg" alt="實際場景" />
+              <div class="media-placeholder">
+                <svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                <div class="ph-desc">實際場景</div>
+                <div class="ph-file">PGM.00_00_00_00.Still001.jpeg</div>
+                <div class="ph-hint">點擊暫時預覽</div>
+              </div>
+            </div>
+            <figcaption class="media-caption">實際場景</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 8 頁：場景製作 -->
+    <section class="slide" data-title="場景製作">
+      <div class="slide-inner">
+        <h2 class="slide-title">場景製作</h2>
+        <p class="slide-subtitle">美術執行｜全組</p>
+        <div class="gold-line"></div>
+        <div class="grid-2x2">
+          <figure class="media-card">
+            <div class="media-frame">
+              <img src="IMG_5007.jpg" alt="場景製作一 · 背板彩繪" />
+              <div class="media-placeholder">
+                <svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                <div class="ph-desc">場景製作一 · 背板彩繪</div>
+                <div class="ph-file">IMG_5007.jpg</div>
+                <div class="ph-hint">點擊暫時預覽</div>
+              </div>
+            </div>
+            <figcaption class="media-caption">場景製作一 · 背板彩繪</figcaption>
+          </figure>
+
+          <figure class="media-card">
+            <div class="media-frame">
+              <img src="IMG_5045.jpg" alt="場景製作二 · 桌面整修" />
+              <div class="media-placeholder">
+                <svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                <div class="ph-desc">場景製作二 · 桌面整修</div>
+                <div class="ph-file">IMG_5045.jpg</div>
+                <div class="ph-hint">點擊暫時預覽</div>
+              </div>
+            </div>
+            <figcaption class="media-caption">場景製作二 · 桌面整修</figcaption>
+          </figure>
+
+          <figure class="media-card">
+            <div class="media-frame">
+              <img src="IMG_5047.jpg" alt="場景製作三 · 木框組裝" />
+              <div class="media-placeholder">
+                <svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                <div class="ph-desc">場景製作三 · 木框組裝</div>
+                <div class="ph-file">IMG_5047.jpg</div>
+                <div class="ph-hint">點擊暫時預覽</div>
+              </div>
+            </div>
+            <figcaption class="media-caption">場景製作三 · 木框組裝</figcaption>
+          </figure>
+
+          <figure class="media-card">
+            <div class="media-frame">
+              <img src="IMG_5053.jpg" alt="場景製作四 · 立板塗刷" />
+              <div class="media-placeholder">
+                <svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                <div class="ph-desc">場景製作四 · 立板塗刷</div>
+                <div class="ph-file">IMG_5053.jpg</div>
+                <div class="ph-hint">點擊暫時預覽</div>
+              </div>
+            </div>
+            <figcaption class="media-caption">場景製作四 · 立板塗刷</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 9 頁：道具 -->
+    <section class="slide" data-title="道具">
+      <div class="slide-inner">
+        <h2 class="slide-title">道具</h2>
+        <p class="slide-subtitle">道具組｜陳怡靜 · 李庭緯 · 張仲懷</p>
+        <div class="gold-line"></div>
+        <div class="props-flex">
+          <figure class="media-card">
+            <div class="media-frame is-compact">
+              <img src="螢幕擷取畫面 2026-12-19 161108.png" alt="道具一 · 錢袋" />
+              <div class="media-placeholder">
+                <svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                <div class="ph-desc">道具一 · 錢袋</div>
+                <div class="ph-file">螢幕擷取畫面 2026-12-19 161108.png</div>
+                <div class="ph-hint">點擊暫時預覽</div>
+              </div>
+            </div>
+            <figcaption class="media-caption">道具一 · 錢袋</figcaption>
+          </figure>
+
+          <figure class="media-card">
+            <div class="media-frame is-compact">
+              <img src="PGM.00_00_00_00.Still001 - 複製.jpeg" alt="道具二 · 桌上陳設" />
+              <div class="media-placeholder">
+                <svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                <div class="ph-desc">道具二 · 桌上陳設</div>
+                <div class="ph-file">PGM.00_00_00_00.Still001 - 複製.jpeg</div>
+                <div class="ph-hint">點擊暫時預覽</div>
+              </div>
+            </div>
+            <figcaption class="media-caption">道具二 · 桌上陳設</figcaption>
+          </figure>
+
+          <figure class="media-card">
+            <div class="media-frame is-compact">
+              <img src="IMG_5296.PNG" alt="道具三 · 高腳杯" />
+              <div class="media-placeholder">
+                <svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                <div class="ph-desc">道具三 · 高腳杯</div>
+                <div class="ph-file">IMG_5296.PNG</div>
+                <div class="ph-hint">點擊暫時預覽</div>
+              </div>
+            </div>
+            <figcaption class="media-caption">道具三 · 高腳杯</figcaption>
+          </figure>
+
+          <figure class="media-card">
+            <div class="media-frame is-compact">
+              <img src="IMG_5295.JPG" alt="道具四 · 麵包" />
+              <div class="media-placeholder">
+                <svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                <div class="ph-desc">道具四 · 麵包</div>
+                <div class="ph-file">IMG_5295.JPG</div>
+                <div class="ph-hint">點擊暫時預覽</div>
+              </div>
+            </div>
+            <figcaption class="media-caption">道具四 · 麵包</figcaption>
+          </figure>
+
+          <figure class="media-card">
+            <div class="media-frame is-compact">
+              <img src="IMG_5294.JPG" alt="道具五 · 葡萄" />
+              <div class="media-placeholder">
+                <svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                <div class="ph-desc">道具五 · 葡萄</div>
+                <div class="ph-file">IMG_5294.JPG</div>
+                <div class="ph-hint">點擊暫時預覽</div>
+              </div>
+            </div>
+            <figcaption class="media-caption">道具五 · 葡萄</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 10 頁：服裝造型 -->
+    <section class="slide" data-title="服裝造型">
+      <div class="slide-inner">
+        <h2 class="slide-title">服裝造型</h2>
+        <p class="slide-subtitle">服化組｜陳怡靜 · 廖健瑜</p>
+        <div class="gold-line"></div>
+
+        <div class="dresscode-bar">
+          <div class="swatch-row">
+            <span class="swatch-chip"><span class="swatch-dot" style="background: #5c4033;"></span>咖啡色</span>
+            <span class="swatch-chip"><span class="swatch-dot" style="background: #f3ead8;"></span>米白色</span>
+            <span class="swatch-chip"><span class="swatch-dot" style="background: #8f8b86;"></span>灰色</span>
+            <span class="swatch-chip"><span class="swatch-dot" style="background: #b57b52;"></span>焦糖色</span>
+            <span class="swatch-chip"><span class="swatch-dot" style="background: #d8c5a8;"></span>奶茶色</span>
+            <span class="swatch-chip"><span class="swatch-dot" style="background: #b85d38;"></span>磚橘色</span>
+          </div>
+          <p class="dresscode-note">
+            大地色系｜<span class="dresscode-warn">請避免穿著綠色衣物</span>｜11月30日（星期一）12:30 · 新聞館影棚
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <figure class="media-card">
+            <div class="media-frame is-tall">
+              <img src="IMG_5030.JPG" alt="服裝造型一 · 活動邀請函" />
+              <div class="media-placeholder">
+                <svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                <div class="ph-desc">服裝造型一 · 活動邀請函</div>
+                <div class="ph-file">IMG_5030.JPG</div>
+                <div class="ph-hint">點擊暫時預覽</div>
+              </div>
+            </div>
+            <figcaption class="media-caption">服裝造型一 · 活動邀請函</figcaption>
+          </figure>
+
+          <figure class="media-card">
+            <div class="media-frame is-tall">
+              <img src="螢幕擷取畫面 2026-12-19 161424.png" alt="服裝造型二 · 造型參考" />
+              <div class="media-placeholder">
+                <svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                <div class="ph-desc">服裝造型二 · 造型參考</div>
+                <div class="ph-file">螢幕擷取畫面 2026-12-19 161424.png</div>
+                <div class="ph-hint">點擊暫時預覽</div>
+              </div>
+            </div>
+            <figcaption class="media-caption">服裝造型二 · 造型參考</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 11 頁：燈光 -->
+    <section class="slide slide-lighting" data-title="燈光" data-mood="warm" id="lightingSlide">
+      <div class="slide-inner">
+        <h2 class="slide-title">燈光</h2>
+        <p class="slide-subtitle">燈光｜李庭緯</p>
+        <div class="gold-line"></div>
+
+        <div class="mood-bar" role="group" aria-label="燈光氛圍切換">
+          <button type="button" class="mood-btn is-active" data-mood-btn="warm">原光氛圍</button>
+          <button type="button" class="mood-btn" data-mood-btn="red">紅燈 · 猶大陣營</button>
+          <button type="button" class="mood-btn" data-mood-btn="green">綠燈 · 耶穌陣營</button>
+        </div>
+
+        <div class="grid-2">
+          <figure class="media-card light-red">
+            <div class="media-frame is-tall">
+              <img src="螢幕擷取畫面 2026-12-19 161808.png" alt="燈光效果 · 紅燈" />
+              <div class="media-placeholder">
+                <svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/></svg>
+                <div class="ph-desc">燈光效果 · 紅燈</div>
+                <div class="ph-file">螢幕擷取畫面 2026-12-19 161808.png</div>
+                <div class="ph-hint">點擊暫時預覽</div>
+              </div>
+            </div>
+            <figcaption class="media-caption">燈光效果 · 紅燈</figcaption>
+          </figure>
+
+          <figure class="media-card light-green">
+            <div class="media-frame is-tall">
+              <img src="Gemini_Generated_Image_61c5092b394431f5.jpeg" alt="燈光效果 · 綠燈" />
+              <div class="media-placeholder">
+                <svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/></svg>
+                <div class="ph-desc">燈光效果 · 綠燈</div>
+                <div class="ph-file">Gemini_Generated_Image_61c5092b394431f5.jpeg</div>
+                <div class="ph-hint">點擊暫時預覽</div>
+              </div>
+            </div>
+            <figcaption class="media-caption">燈光效果 · 綠燈</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 12 頁：分鏡表 G1 -->
+    <section class="slide" data-title="分鏡表 G1">
+      <div class="slide-inner">
+        <h2 class="slide-title">分鏡表 G1</h2>
+        <div class="gold-line"></div>
+        <div class="doc-links">
+          <a
+            class="btn-pill"
+            href="https://docs.google.com/document/d/1vWzdOPryQOz-ui_Nq_4FQ8J3o5JTRxZXrRRKphFlgdY/edit?usp=drive_link"
+            target="_blank"
+            rel="noopener noreferrer"
+          >開啟分鏡表 G1 文件</a>
+        </div>
+        <p class="slide-subtitle" style="color: var(--ivory);">
+          製作人 廖健瑜　　導播 洪稚森　　技術指導 林紓雯
+        </p>
+        <div class="grid-1">
+          <figure class="media-card">
+            <div class="media-frame is-hero">
+              <img src="IMG_2761 (1).JPG" alt="Cam 3 如圖" />
+              <div class="media-placeholder">
+                <svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m23 7-7 5 7 5V7Z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                <div class="ph-desc">Cam 3 如圖</div>
+                <div class="ph-file">IMG_2761 (1).JPG</div>
+                <div class="ph-hint">點擊暫時預覽</div>
+              </div>
+            </div>
+            <figcaption class="media-caption">Cam 3 如圖</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 13 頁：製作階段 -->
+    <section class="slide" data-title="製作階段">
+      <div class="slide-inner">
+        <h2 class="slide-title">製作階段</h2>
+        <div class="gold-line"></div>
+        <div class="panel" style="padding: 14px 22px;">
+          <table class="role-table">
+            <tr><th>製作人、演員</th><td>廖健瑜</td></tr>
+            <tr><th>導播</th><td>洪稚森</td></tr>
+            <tr><th>技術指導</th><td>林紓雯</td></tr>
+            <tr><th>現場指導</th><td>張仲懷</td></tr>
+            <tr><th>攝影</th><td>鄭名哲 · 張仲懷 · 陳怡靜</td></tr>
+            <tr><th>成音</th><td>楊馥寧</td></tr>
+            <tr><th>燈光</th><td>李庭緯</td></tr>
+          </table>
+        </div>
+        <div class="grid-2">
+          <figure class="media-card">
+            <div class="media-frame is-compact">
+              <img src="IMG_5118.JPG" alt="製作現場一 · 副控室" />
+              <div class="media-placeholder">
+                <svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                <div class="ph-desc">製作現場一 · 副控室</div>
+                <div class="ph-file">IMG_5118.JPG</div>
+                <div class="ph-hint">點擊暫時預覽</div>
+              </div>
+            </div>
+            <figcaption class="media-caption">製作現場一 · 副控室</figcaption>
+          </figure>
+
+          <figure class="media-card">
+            <div class="media-frame is-compact">
+              <img src="IMG_5123.JPG" alt="製作現場二 · 影棚架機" />
+              <div class="media-placeholder">
+                <svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m23 7-7 5 7 5V7Z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                <div class="ph-desc">製作現場二 · 影棚架機</div>
+                <div class="ph-file">IMG_5123.JPG</div>
+                <div class="ph-hint">點擊暫時預覽</div>
+              </div>
+            </div>
+            <figcaption class="media-caption">製作現場二 · 影棚架機</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 14 頁：後製作階段 -->
+    <section class="slide" data-title="後製作階段">
+      <div class="slide-inner">
+        <h2 class="slide-title">後製作階段</h2>
+        <div class="gold-line"></div>
+        <div class="panel">
+          <table class="role-table">
+            <tr><th>影音剪輯</th><td>廖健瑜 · 李庭緯</td></tr>
+            <tr><th>剪輯助理</th><td>陳怡靜 · 張仲懷</td></tr>
+            <tr><th>片頭片尾製作</th><td>鄭名哲</td></tr>
+            <tr><th>畫面特效</th><td>楊馥寧</td></tr>
+            <tr><th>音樂／音效</th><td>林紓雯</td></tr>
+            <tr><th>字幕</th><td>李庭緯</td></tr>
+            <tr><th>合成輸出、上傳</th><td>廖健瑜</td></tr>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 15 頁：最終成果 -->
+    <section class="slide" data-title="最終成果">
+      <div class="slide-inner">
+        <h2 class="slide-title">最終成果</h2>
+        <p class="slide-subtitle">誰是猶大 · 節目成片放映</p>
+        <div class="gold-line"></div>
+
+        <div class="result-box" id="finalResultBox">
+          <!-- JS 載入前之預設佔位卡，載入後由 FINAL_RESULT_CONFIG 安全接管 -->
+          <div class="result-card">
+            <div class="result-play-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="7,5 19,12 7,19"/></svg>
+            </div>
+            <div class="result-card-title">誰是猶大｜完整成片</div>
+            <p class="result-card-desc">完整節目成片即將上線，敬請期待</p>
+            <div class="result-hint">於 FINAL_RESULT_CONFIG.url 貼上連結後將自動啟用</div>
+          </div>
+        </div>
+
+        <p class="closing-note">Thank You · 誰是猶大製作團隊感謝觀賞</p>
+        <div style="margin-top: 4px;">
+          <button type="button" class="btn-pill" id="backToHomeBtn">回到首頁</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 左右簡約箭頭按鈕 -->
+  <button type="button" class="nav-arrow prev is-disabled" id="prevBtn" aria-label="上一頁">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+  </button>
+  <button type="button" class="nav-arrow next" id="nextBtn" aria-label="下一頁">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+  </button>
+
+  <!-- 底部導覽區：上層頁碼膠囊 + 下層 15 顆圓點導覽列 -->
+  <div class="nav-dock" id="navDock">
+    <div class="page-indicator" id="pageIndicator" aria-live="polite" aria-label="目前頁碼">1 / 15</div>
+    <nav class="dots-capsule" id="dotsCapsule" aria-label="簡報頁面導覽"></nav>
+  </div>
+
+  <!-- 全螢幕置中燈箱 Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="圖片放大檢視">
+    <img id="lightboxImg" src="" alt="" />
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       最終成果連結設定（未來只需在此貼上網址即可自動啟用）
+       ========================================================================== */
+    const FINAL_RESULT_CONFIG = {
+      title: '誰是猶大｜完整成片',
+      url: '', // 未來只需在此貼上 YouTube、Google 雲端硬碟或任一影片連結
+      buttonText: '前往觀看最終成果',
+      description: '完整節目成片即將上線，敬請期待'
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const dotsCapsule = document.getElementById('dotsCapsule');
+      const pageIndicator = document.getElementById('pageIndicator');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const startBrowseBtn = document.getElementById('startBrowseBtn');
+      const backToHomeBtn = document.getElementById('backToHomeBtn');
+      const tempFileInput = document.getElementById('tempFileInput');
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxCaption = document.getElementById('lightboxCaption');
+
+      let currentIndex = 0;
+      let wheelLocked = false;
+      let pendingFrame = null;
+
+      /* 更新底部頁碼文字 */
+      function updatePageIndicator(index) {
+        if (pageIndicator) {
+          pageIndicator.textContent = (index + 1) + ' / ' + slides.length;
+        }
+      }
+
+      /* 動態建立 15 顆圓點按鈕 */
+      const dots = [];
+      if (dotsCapsule) {
+        dotsCapsule.innerHTML = '';
+        slides.forEach(function (slide, idx) {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'dot-btn' + (idx === 0 ? ' is-active' : '');
+          const label = slide.getAttribute('data-title') || '';
+          const tooltipText = (idx + 1) + ' · ' + label;
+          dot.setAttribute('data-tooltip', tooltipText);
+          dot.setAttribute('aria-label', tooltipText);
+          dot.addEventListener('click', function () {
+            goToSlide(idx);
+          });
+          dotsCapsule.appendChild(dot);
+          dots.push(dot);
+        });
+      }
+
+      function goToSlide(index) {
+        if (index < 0 || index >= slides.length) return;
+        slides.forEach(function (s, i) {
+          s.classList.toggle('is-active', i === index);
+          if (i === index) s.scrollTop = 0;
+        });
+        dots.forEach(function (d, i) {
+          d.classList.toggle('is-active', i === index);
+        });
+        if (prevBtn) prevBtn.classList.toggle('is-disabled', index === 0);
+        if (nextBtn) nextBtn.classList.toggle('is-disabled', index === slides.length - 1);
+        updatePageIndicator(index);
+        currentIndex = index;
+      }
+
+      updatePageIndicator(0);
+
+      if (prevBtn) {
+        prevBtn.addEventListener('click', function () {
+          goToSlide(currentIndex - 1);
+        });
+      }
+
+      if (nextBtn) {
+        nextBtn.addEventListener('click', function () {
+          goToSlide(currentIndex + 1);
+        });
+      }
+
+      if (startBrowseBtn) {
+        startBrowseBtn.addEventListener('click', function () {
+          goToSlide(1);
+        });
+      }
+
+      if (backToHomeBtn) {
+        backToHomeBtn.addEventListener('click', function () {
+          goToSlide(0);
+        });
+      }
+
+      /* 鍵盤導覽 */
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && lightbox && lightbox.classList.contains('is-open')) {
+          closeLightbox();
+          return;
+        }
+        if (lightbox && lightbox.classList.contains('is-open')) return;
+        const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+          e.preventDefault();
+          goToSlide(currentIndex + 1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          goToSlide(currentIndex - 1);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          goToSlide(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          goToSlide(slides.length - 1);
+        }
+      });
+
+      /* 滑鼠滾輪換頁（含防抖與內文捲動保護） */
+      window.addEventListener('wheel', function (e) {
+        if ((lightbox && lightbox.classList.contains('is-open')) || wheelLocked) return;
+        if (Math.abs(e.deltaY) < 26) return;
+
+        const activeSlide = slides[currentIndex];
+        if (!activeSlide) return;
+        const canScroll = activeSlide.scrollHeight > activeSlide.clientHeight + 4;
+        if (canScroll) {
+          const atTop = activeSlide.scrollTop <= 2;
+          const atBottom = activeSlide.scrollTop + activeSlide.clientHeight >= activeSlide.scrollHeight - 2;
+          if ((e.deltaY > 0 && !atBottom) || (e.deltaY < 0 && !atTop)) return;
+        }
+
+        wheelLocked = true;
+        if (e.deltaY > 0) {
+          goToSlide(currentIndex + 1);
+        } else {
+          goToSlide(currentIndex - 1);
+        }
+        setTimeout(function () {
+          wheelLocked = false;
+        }, 620);
+      }, { passive: true });
+
+      /* 手機左右觸控滑動 */
+      let touchStartX = 0;
+      let touchStartY = 0;
+
+      window.addEventListener('touchstart', function (e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        if (lightbox && lightbox.classList.contains('is-open')) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      window.addEventListener('touchend', function (e) {
+        if (!e.changedTouches || !e.changedTouches.length) return;
+        if (lightbox && lightbox.classList.contains('is-open')) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0) goToSlide(currentIndex + 1);
+          else goToSlide(currentIndex - 1);
+        }
+      }, { passive: true });
+
+      /* 第 11 頁燈光氛圍切換 */
+      const lightingSlide = document.getElementById('lightingSlide');
+      const moodBtns = document.querySelectorAll('[data-mood-btn]');
+      moodBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const mood = btn.getAttribute('data-mood-btn') || 'warm';
+          if (lightingSlide) lightingSlide.setAttribute('data-mood', mood);
+          moodBtns.forEach(function (b) {
+            b.classList.toggle('is-active', b === btn);
+          });
+        });
+      });
+
+      /* 燈箱放大檢視 */
+      function openLightbox(src, caption) {
+        if (!lightbox || !lightboxImg) return;
+        lightboxImg.src = src;
+        if (lightboxCaption) lightboxCaption.textContent = caption || '';
+        lightbox.classList.add('is-open');
+      }
+
+      function closeLightbox() {
+        if (!lightbox || !lightboxImg) return;
+        lightbox.classList.remove('is-open');
+        lightboxImg.src = '';
+      }
+
+      if (lightbox) {
+        lightbox.addEventListener('click', function (e) {
+          if (e.target !== lightboxImg) closeLightbox();
+        });
+      }
+
+      /* 圖片缺圖偵測、暫時本機預覽與燈箱 */
+      document.querySelectorAll('.media-frame').forEach(function (frame) {
+        const img = frame.querySelector('img');
+        if (!img) return;
+
+        img.addEventListener('error', function () {
+          frame.classList.add('is-missing');
+        });
+
+        img.addEventListener('load', function () {
+          frame.classList.remove('is-missing');
+        });
+
+        if (img.complete && img.naturalWidth === 0) {
+          frame.classList.add('is-missing');
+        }
+
+        frame.addEventListener('click', function () {
+          if (frame.classList.contains('is-missing')) {
+            if (!tempFileInput) return;
+            pendingFrame = frame;
+            tempFileInput.value = '';
+            tempFileInput.click();
+          } else {
+            openLightbox(img.currentSrc || img.src, img.alt);
+          }
+        });
+      });
+
+      if (tempFileInput) {
+        tempFileInput.addEventListener('change', function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file || !pendingFrame) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const img = pendingFrame.querySelector('img');
+            if (img && ev.target && typeof ev.target.result === 'string') {
+              img.src = ev.target.result;
+              pendingFrame.classList.remove('is-missing');
+            }
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      /* 解析 YouTube 影片 ID（安全 URL 解析，無複雜正則跳脫） */
+      function getYouTubeId(rawUrl) {
+        try {
+          const parsed = new URL(rawUrl);
+          const host = parsed.hostname.replace('www.', '').toLowerCase();
+          if (host === 'youtu.be') {
+            return parsed.pathname.replace('/', '').split('/')[0] || '';
+          }
+          if (host === 'youtube.com' || host === 'm.youtube.com') {
+            const vParam = parsed.searchParams.get('v');
+            if (vParam) return vParam;
+            const parts = parsed.pathname.split('/').filter(Boolean);
+            if ((parts[0] === 'shorts' || parts[0] === 'embed' || parts[0] === 'live') && parts[1]) {
+              return parts[1];
+            }
+          }
+        } catch (err) {
+          return '';
+        }
+        return '';
+      }
+
+      /* 安全建立播放圖示 SVG */
+      function createPlayIcon() {
+        const wrap = document.createElement('div');
+        wrap.className = 'result-play-icon';
+        wrap.setAttribute('aria-hidden', 'true');
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'currentColor');
+        const polygon = document.createElementNS(svgNS, 'polygon');
+        polygon.setAttribute('points', '7,5 19,12 7,19');
+        svg.appendChild(polygon);
+        wrap.appendChild(svg);
+        return wrap;
+      }
+
+      /* 第 15 頁：最終成果動態渲染（純 DOM API） */
+      function renderFinalResult() {
+        const box = document.getElementById('finalResultBox');
+        if (!box) return;
+        box.innerHTML = '';
+
+        const url = (FINAL_RESULT_CONFIG.url || '').trim();
+        const titleText = FINAL_RESULT_CONFIG.title || '誰是猶大｜完整成片';
+        const descText = FINAL_RESULT_CONFIG.description || '完整節目成片即將上線，敬請期待';
+        const btnLabel = FINAL_RESULT_CONFIG.buttonText || '前往觀看最終成果';
+
+        if (!url) {
+          const card = document.createElement('div');
+          card.className = 'result-card';
+
+          card.appendChild(createPlayIcon());
+
+          const titleEl = document.createElement('div');
+          titleEl.className = 'result-card-title';
+          titleEl.textContent = titleText;
+          card.appendChild(titleEl);
+
+          const descEl = document.createElement('p');
+          descEl.className = 'result-card-desc';
+          descEl.textContent = descText;
+          card.appendChild(descEl);
+
+          const hintEl = document.createElement('div');
+          hintEl.className = 'result-hint';
+          hintEl.textContent = '於 FINAL_RESULT_CONFIG.url 貼上連結後將自動啟用';
+          card.appendChild(hintEl);
+
+          box.appendChild(card);
+          return;
+        }
+
+        const ytId = getYouTubeId(url);
+        if (ytId) {
+          const wrap = document.createElement('div');
+          wrap.className = 'video-embed-wrap';
+
+          const iframe = document.createElement('iframe');
+          iframe.src = 'https://www.youtube.com/embed/' + encodeURIComponent(ytId);
+          iframe.title = titleText;
+          iframe.setAttribute('allowfullscreen', '');
+          iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+          iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+
+          wrap.appendChild(iframe);
+          box.appendChild(wrap);
+
+          const linkBtn = document.createElement('a');
+          linkBtn.className = 'btn-pill';
+          linkBtn.href = url;
+          linkBtn.target = '_blank';
+          linkBtn.rel = 'noopener noreferrer';
+          linkBtn.textContent = btnLabel;
+          box.appendChild(linkBtn);
+          return;
+        }
+
+        const card = document.createElement('div');
+        card.className = 'result-card is-ready';
+
+        card.appendChild(createPlayIcon());
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'result-card-title';
+        titleEl.textContent = titleText;
+        card.appendChild(titleEl);
+
+        const descEl = document.createElement('p');
+        descEl.className = 'result-card-desc';
+        descEl.textContent = descText;
+        card.appendChild(descEl);
+
+        const linkBtn = document.createElement('a');
+        linkBtn.className = 'btn-pill';
+        linkBtn.href = url;
+        linkBtn.target = '_blank';
+        linkBtn.rel = 'noopener noreferrer';
+        linkBtn.textContent = btnLabel;
+        card.appendChild(linkBtn);
+
+        box.appendChild(card);
+      }
+
+      renderFinalResult();
+    });
+  </script>
+</body>
+</html>
