@@ -303,6 +303,7 @@
 
     .role-table th {
       width: 34%;
+      white-space: nowrap;
       color: var(--gold);
       font-weight: 500;
       font-size: 0.94rem;
@@ -310,10 +311,32 @@
     }
 
     .role-table td {
+      vertical-align: middle;
       color: var(--ivory);
       font-size: 0.96rem;
       font-weight: 400;
       letter-spacing: 0.04em;
+    }
+
+    /* 第 12 頁分鏡表人員列（防止單字拆行） */
+    .credits-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px clamp(10px, 3vw, 24px);
+      width: 100%;
+      max-width: 100%;
+      color: var(--ivory);
+      font-size: clamp(0.76rem, 3.45vw, 1rem);
+      letter-spacing: 0.03em;
+      line-height: 1.5;
+      margin: 0 auto;
+    }
+
+    .credit-item {
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* ==========================================================================
@@ -821,7 +844,7 @@
     }
 
     /* ==========================================================================
-       左右極簡箭頭與底部導覽區（頁碼在圓點正上方）
+       左右極簡箭頭與底部導覽區（頁碼在單排 15 顆圓點正上方）
        ========================================================================== */
     .nav-arrow {
       position: fixed;
@@ -856,61 +879,64 @@
     .nav-arrow.prev { left: 16px; }
     .nav-arrow.next { right: 16px; }
 
-    .nav-dock {
+    .nav-bottom {
       position: fixed;
-      bottom: 18px;
+      bottom: max(14px, env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
       z-index: 40;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       gap: 8px;
-      max-width: calc(100vw - 24px);
+      max-width: calc(100vw - 16px);
+      pointer-events: none;
     }
 
-    .page-indicator {
+    .page-counter {
+      pointer-events: auto;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 4px 16px;
+      font-family: var(--font-serif);
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.08em;
+      padding: 3px 12px;
       border-radius: 999px;
-      background: rgba(18, 13, 10, 0.84);
-      border: 1px solid rgba(201, 168, 118, 0.32);
+      background: rgba(18, 13, 10, 0.86);
+      border: 1px solid rgba(201, 168, 118, 0.35);
+      color: var(--ivory);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      font-family: var(--font-serif);
-      font-size: 0.8rem;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0.14em;
-      color: var(--ivory);
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48);
       white-space: nowrap;
     }
 
     .dots-capsule {
+      pointer-events: auto;
       position: relative;
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: center;
       gap: 9px;
       padding: 10px 18px;
       border-radius: 999px;
-      background: rgba(18, 13, 10, 0.84);
+      background: rgba(18, 13, 10, 0.88);
       border: 1px solid rgba(201, 168, 118, 0.3);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
       max-width: 100%;
+      overflow: visible;
     }
 
     .dot-btn {
       position: relative;
       width: 8px;
       height: 8px;
+      flex-shrink: 0;
       border-radius: 999px;
       border: none;
       padding: 0;
@@ -932,7 +958,7 @@
     .dot-btn::after {
       content: attr(data-tooltip);
       position: absolute;
-      bottom: calc(100% + 46px);
+      bottom: calc(100% + 42px);
       left: 50%;
       transform: translateX(-50%) translateY(4px);
       padding: 5px 12px;
@@ -952,6 +978,12 @@
     .dot-btn:hover::after {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
+    }
+
+    @media (hover: none) {
+      .dot-btn::after {
+        display: none;
+      }
     }
 
     /* ==========================================================================
@@ -1010,7 +1042,10 @@
 
     @media (max-width: 640px) {
       .slide {
-        padding-bottom: 145px;
+        padding: 20px 12px 132px;
+      }
+      .panel {
+        padding: 12px 12px;
       }
       .grid-2x2, .grid-2 {
         grid-template-columns: 1fr;
@@ -1018,31 +1053,32 @@
       .props-flex .media-card {
         flex: 0 1 100%;
       }
-      .role-table th, .role-table td {
-        padding: 10px 8px;
-        font-size: 0.88rem;
+      .role-table th,
+      .role-table td {
+        padding: 10px 6px;
+        font-size: clamp(0.78rem, 3.35vw, 0.88rem);
+        letter-spacing: 0.02em;
+        line-height: 1.5;
       }
-      .nav-dock {
-        bottom: 12px;
-        gap: 6px;
+      .role-table th {
+        width: auto;
+        white-space: nowrap;
+        padding-right: 10px;
       }
-      .page-indicator {
-        font-size: 0.74rem;
-        padding: 3px 13px;
+      .no-wrap-cell {
+        white-space: nowrap;
       }
       .dots-capsule {
-        gap: 6px;
+        gap: 5px;
         padding: 8px 12px;
       }
       .dot-btn {
-        width: 6.5px;
-        height: 6.5px;
+        width: 6px;
+        height: 6px;
+        flex-shrink: 0;
       }
       .dot-btn.is-active {
-        width: 18px;
-      }
-      .dot-btn::after {
-        display: none;
+        width: 16px;
       }
       .flow-arrow {
         transform: rotate(90deg);
@@ -1136,10 +1172,10 @@
         <div class="gold-line"></div>
         <div class="panel">
           <table class="role-table">
-            <tr><th>製作人</th><td>廖健瑜</td></tr>
-            <tr><th>企劃</th><td>鄭名哲 · 張仲懷 · 楊馥寧</td></tr>
-            <tr><th>編劇</th><td>鄭名哲 · 林紓雯</td></tr>
-            <tr><th>通告</th><td>鄭名哲 · 李庭緯</td></tr>
+            <tr><th>製作人</th><td class="no-wrap-cell">廖健瑜</td></tr>
+            <tr><th>企劃</th><td class="no-wrap-cell">鄭名哲 · 張仲懷 · 楊馥寧</td></tr>
+            <tr><th>編劇</th><td class="no-wrap-cell">鄭名哲 · 林紓雯</td></tr>
+            <tr><th>通告</th><td class="no-wrap-cell">鄭名哲 · 李庭緯</td></tr>
           </table>
         </div>
         <p class="eyebrow" style="margin-top: 6px;">相關文件</p>
@@ -1168,12 +1204,12 @@
         <div class="gold-line"></div>
         <div class="panel">
           <table class="role-table">
-            <tr><th>製作人</th><td>廖健瑜</td></tr>
-            <tr><th>導播</th><td>洪稚森</td></tr>
-            <tr><th>場景設計</th><td>陳怡靜</td></tr>
-            <tr><th>道具設計</th><td>陳怡靜</td></tr>
-            <tr><th>服裝造型</th><td>陳怡靜</td></tr>
-            <tr><th>燈光</th><td>李庭緯</td></tr>
+            <tr><th>製作人</th><td class="no-wrap-cell">廖健瑜</td></tr>
+            <tr><th>導播</th><td class="no-wrap-cell">洪稚森</td></tr>
+            <tr><th>場景設計</th><td class="no-wrap-cell">陳怡靜</td></tr>
+            <tr><th>道具設計</th><td class="no-wrap-cell">陳怡靜</td></tr>
+            <tr><th>服裝造型</th><td class="no-wrap-cell">陳怡靜</td></tr>
+            <tr><th>燈光</th><td class="no-wrap-cell">李庭緯</td></tr>
           </table>
         </div>
       </div>
@@ -1472,9 +1508,11 @@
             rel="noopener noreferrer"
           >開啟分鏡表 G1 文件</a>
         </div>
-        <p class="slide-subtitle" style="color: var(--ivory);">
-          製作人 廖健瑜　　導播 洪稚森　　技術指導 林紓雯
-        </p>
+        <div class="credits-row">
+          <span class="credit-item">製作人 廖健瑜</span>
+          <span class="credit-item">導播 洪稚森</span>
+          <span class="credit-item">技術指導 林紓雯</span>
+        </div>
         <div class="grid-1">
           <figure class="media-card">
             <div class="media-frame is-hero">
@@ -1497,15 +1535,15 @@
       <div class="slide-inner">
         <h2 class="slide-title">製作階段</h2>
         <div class="gold-line"></div>
-        <div class="panel" style="padding: 14px 22px;">
+        <div class="panel">
           <table class="role-table">
-            <tr><th>製作人、演員</th><td>廖健瑜</td></tr>
-            <tr><th>導播</th><td>洪稚森</td></tr>
-            <tr><th>技術指導</th><td>林紓雯</td></tr>
-            <tr><th>現場指導</th><td>張仲懷</td></tr>
-            <tr><th>攝影</th><td>鄭名哲 · 張仲懷 · 陳怡靜</td></tr>
-            <tr><th>成音</th><td>楊馥寧</td></tr>
-            <tr><th>燈光</th><td>李庭緯</td></tr>
+            <tr><th>製作人、演員</th><td class="no-wrap-cell">廖健瑜</td></tr>
+            <tr><th>導播</th><td class="no-wrap-cell">洪稚森</td></tr>
+            <tr><th>技術指導</th><td class="no-wrap-cell">林紓雯</td></tr>
+            <tr><th>現場指導</th><td class="no-wrap-cell">張仲懷</td></tr>
+            <tr><th>攝影</th><td class="no-wrap-cell">鄭名哲 · 張仲懷 · 陳怡靜</td></tr>
+            <tr><th>成音</th><td class="no-wrap-cell">楊馥寧</td></tr>
+            <tr><th>燈光</th><td class="no-wrap-cell">李庭緯</td></tr>
           </table>
         </div>
         <div class="grid-2">
@@ -1545,13 +1583,13 @@
         <div class="gold-line"></div>
         <div class="panel">
           <table class="role-table">
-            <tr><th>影音剪輯</th><td>廖健瑜 · 李庭緯</td></tr>
-            <tr><th>剪輯助理</th><td>陳怡靜 · 張仲懷</td></tr>
-            <tr><th>片頭片尾製作</th><td>鄭名哲</td></tr>
-            <tr><th>畫面特效</th><td>楊馥寧</td></tr>
-            <tr><th>音樂／音效</th><td>林紓雯</td></tr>
-            <tr><th>字幕</th><td>李庭緯</td></tr>
-            <tr><th>合成輸出、上傳</th><td>廖健瑜</td></tr>
+            <tr><th>影音剪輯</th><td class="no-wrap-cell">廖健瑜 · 李庭緯</td></tr>
+            <tr><th>剪輯助理</th><td class="no-wrap-cell">陳怡靜 · 張仲懷</td></tr>
+            <tr><th>片頭片尾製作</th><td class="no-wrap-cell">鄭名哲</td></tr>
+            <tr><th>畫面特效</th><td class="no-wrap-cell">楊馥寧</td></tr>
+            <tr><th>音樂／音效</th><td class="no-wrap-cell">林紓雯</td></tr>
+            <tr><th>字幕</th><td class="no-wrap-cell">李庭緯</td></tr>
+            <tr><th>合成輸出、上傳</th><td class="no-wrap-cell">廖健瑜</td></tr>
           </table>
         </div>
       </div>
@@ -1561,22 +1599,22 @@
     <section class="slide" data-title="最終成果">
       <div class="slide-inner">
         <h2 class="slide-title">最終成果</h2>
-        <p class="slide-subtitle">誰是猶大 · 節目成片放映</p>
+        <p class="slide-subtitle">影棚實境綜藝《誰是猶大》· 完整正片放映</p>
         <div class="gold-line"></div>
 
-        <div class="result-box" id="finalResultBox">
-          <!-- JS 載入前之預設佔位卡，載入後由 FINAL_RESULT_CONFIG 安全接管 -->
+        <div class="result-box" id="finalResultMount">
+          <!-- JS 載入前之預設佔位卡，載入後由 FINAL_RESULT_CONFIG 接管 -->
           <div class="result-card">
             <div class="result-play-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="7,5 19,12 7,19"/></svg>
             </div>
-            <div class="result-card-title">誰是猶大｜完整成片</div>
-            <p class="result-card-desc">完整節目成片即將上線，敬請期待</p>
-            <div class="result-hint">於 FINAL_RESULT_CONFIG.url 貼上連結後將自動啟用</div>
+            <div class="result-card-title">即將公開</div>
+            <p class="result-card-desc">最終成片連結預留區 · 上線後將於此處播放或開啟</p>
+            <div class="result-hint">（未來只需於程式碼最上方 FINAL_RESULT_CONFIG.url 填入網址即可啟用）</div>
           </div>
         </div>
 
-        <p class="closing-note">Thank You · 誰是猶大製作團隊感謝觀賞</p>
+        <p class="closing-note">誰是猶大 · 製作團隊感謝觀賞</p>
         <div style="margin-top: 4px;">
           <button type="button" class="btn-pill" id="backToHomeBtn">回到首頁</button>
         </div>
@@ -1593,9 +1631,9 @@
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
   </button>
 
-  <!-- 底部導覽區：上層頁碼膠囊 + 下層 15 顆圓點導覽列 -->
-  <div class="nav-dock" id="navDock">
-    <div class="page-indicator" id="pageIndicator" aria-live="polite" aria-label="目前頁碼">1 / 15</div>
+  <!-- 底部導覽區：上層頁碼膠囊 + 下層單排 15 顆圓點 -->
+  <div class="nav-bottom" id="navBottom">
+    <div class="page-counter" id="pageCounter" aria-live="polite" aria-label="目前頁碼">1 / 15</div>
     <nav class="dots-capsule" id="dotsCapsule" aria-label="簡報頁面導覽"></nav>
   </div>
 
@@ -1610,16 +1648,15 @@
        最終成果連結設定（未來只需在此貼上網址即可自動啟用）
        ========================================================================== */
     const FINAL_RESULT_CONFIG = {
-      title: '誰是猶大｜完整成片',
-      url: '', // 未來只需在此貼上 YouTube、Google 雲端硬碟或任一影片連結
-      buttonText: '前往觀看最終成果',
-      description: '完整節目成片即將上線，敬請期待'
+      url: "", // 未來只需在此貼上 YouTube、Google 雲端硬碟或其他影片網址
+      label: "前往觀看《誰是猶大》最終成果",
+      description: "點擊開啟完整正片"
     };
 
     document.addEventListener('DOMContentLoaded', function () {
       const slides = Array.from(document.querySelectorAll('.slide'));
       const dotsCapsule = document.getElementById('dotsCapsule');
-      const pageIndicator = document.getElementById('pageIndicator');
+      const pageCounter = document.getElementById('pageCounter');
       const prevBtn = document.getElementById('prevBtn');
       const nextBtn = document.getElementById('nextBtn');
       const startBrowseBtn = document.getElementById('startBrowseBtn');
@@ -1634,9 +1671,9 @@
       let pendingFrame = null;
 
       /* 更新底部頁碼文字 */
-      function updatePageIndicator(index) {
-        if (pageIndicator) {
-          pageIndicator.textContent = (index + 1) + ' / ' + slides.length;
+      function updatePageCounter(index) {
+        if (pageCounter) {
+          pageCounter.textContent = (index + 1) + ' / ' + slides.length;
         }
       }
 
@@ -1671,11 +1708,11 @@
         });
         if (prevBtn) prevBtn.classList.toggle('is-disabled', index === 0);
         if (nextBtn) nextBtn.classList.toggle('is-disabled', index === slides.length - 1);
-        updatePageIndicator(index);
+        updatePageCounter(index);
         currentIndex = index;
       }
 
-      updatePageIndicator(0);
+      updatePageCounter(0);
 
       if (prevBtn) {
         prevBtn.addEventListener('click', function () {
@@ -1851,7 +1888,7 @@
         });
       }
 
-      /* 解析 YouTube 影片 ID（安全 URL 解析，無複雜正則跳脫） */
+      /* 解析 YouTube 影片 ID（安全 URL 解析） */
       function getYouTubeId(rawUrl) {
         try {
           const parsed = new URL(rawUrl);
@@ -1863,7 +1900,7 @@
             const vParam = parsed.searchParams.get('v');
             if (vParam) return vParam;
             const parts = parsed.pathname.split('/').filter(Boolean);
-            if ((parts[0] === 'shorts' || parts[0] === 'embed' || parts[0] === 'live') && parts[1]) {
+            if ((parts[0] === 'shorts' || parts[0] === 'embed') && parts[1]) {
               return parts[1];
             }
           }
@@ -1889,16 +1926,15 @@
         return wrap;
       }
 
-      /* 第 15 頁：最終成果動態渲染（純 DOM API） */
+      /* 第 15 頁：最終成果動態渲染 */
       function renderFinalResult() {
-        const box = document.getElementById('finalResultBox');
-        if (!box) return;
-        box.innerHTML = '';
+        const mount = document.getElementById('finalResultMount');
+        if (!mount) return;
+        mount.innerHTML = '';
 
         const url = (FINAL_RESULT_CONFIG.url || '').trim();
-        const titleText = FINAL_RESULT_CONFIG.title || '誰是猶大｜完整成片';
-        const descText = FINAL_RESULT_CONFIG.description || '完整節目成片即將上線，敬請期待';
-        const btnLabel = FINAL_RESULT_CONFIG.buttonText || '前往觀看最終成果';
+        const label = FINAL_RESULT_CONFIG.label || '前往觀看《誰是猶大》最終成果';
+        const description = FINAL_RESULT_CONFIG.description || '點擊開啟完整正片';
 
         if (!url) {
           const card = document.createElement('div');
@@ -1908,20 +1944,20 @@
 
           const titleEl = document.createElement('div');
           titleEl.className = 'result-card-title';
-          titleEl.textContent = titleText;
+          titleEl.textContent = '即將公開';
           card.appendChild(titleEl);
 
           const descEl = document.createElement('p');
           descEl.className = 'result-card-desc';
-          descEl.textContent = descText;
+          descEl.textContent = '最終成片連結預留區 · 上線後將於此處播放或開啟';
           card.appendChild(descEl);
 
           const hintEl = document.createElement('div');
           hintEl.className = 'result-hint';
-          hintEl.textContent = '於 FINAL_RESULT_CONFIG.url 貼上連結後將自動啟用';
+          hintEl.textContent = '（未來只需於程式碼最上方 FINAL_RESULT_CONFIG.url 填入網址即可啟用）';
           card.appendChild(hintEl);
 
-          box.appendChild(card);
+          mount.appendChild(card);
           return;
         }
 
@@ -1932,21 +1968,21 @@
 
           const iframe = document.createElement('iframe');
           iframe.src = 'https://www.youtube.com/embed/' + encodeURIComponent(ytId);
-          iframe.title = titleText;
+          iframe.title = label;
           iframe.setAttribute('allowfullscreen', '');
           iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
           iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
 
           wrap.appendChild(iframe);
-          box.appendChild(wrap);
+          mount.appendChild(wrap);
 
           const linkBtn = document.createElement('a');
           linkBtn.className = 'btn-pill';
           linkBtn.href = url;
           linkBtn.target = '_blank';
           linkBtn.rel = 'noopener noreferrer';
-          linkBtn.textContent = btnLabel;
-          box.appendChild(linkBtn);
+          linkBtn.textContent = label;
+          mount.appendChild(linkBtn);
           return;
         }
 
@@ -1955,14 +1991,9 @@
 
         card.appendChild(createPlayIcon());
 
-        const titleEl = document.createElement('div');
-        titleEl.className = 'result-card-title';
-        titleEl.textContent = titleText;
-        card.appendChild(titleEl);
-
         const descEl = document.createElement('p');
         descEl.className = 'result-card-desc';
-        descEl.textContent = descText;
+        descEl.textContent = description;
         card.appendChild(descEl);
 
         const linkBtn = document.createElement('a');
@@ -1970,10 +2001,10 @@
         linkBtn.href = url;
         linkBtn.target = '_blank';
         linkBtn.rel = 'noopener noreferrer';
-        linkBtn.textContent = btnLabel;
+        linkBtn.textContent = label;
         card.appendChild(linkBtn);
 
-        box.appendChild(card);
+        mount.appendChild(card);
       }
 
       renderFinalResult();
